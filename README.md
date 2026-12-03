@@ -6,8 +6,7 @@ it with the mouse or touch.
 
 **Live page:** https://markmuetz.github.io/cloud-viz/
 
-The clouds are **synthetic**: made by `generate_synthetic.py` (flat-based plumes with a power-law size spread, wind shear and
-noisy cauliflower edges). They are not model output.
+The clouds are one snapshot of a large-eddy simulation of BOMEX trade-wind cumulus. Data: Dan Shipley, created as part of the ParaChute research programme using MONC.
 
 A plain page: no dependencies, no build step, no external requests.
 
@@ -28,13 +27,16 @@ The page also has a GPU benchmark (scroll down) that times the ray marcher at fi
 
 ## The data
 
-`data/` holds a 6.4 x 6.4 x 2.4 km tile, periodic in x and y, at 12.5 m (512 x 512 x 192) and at 25 m (2 x 2 x 2 average):
-8-bit square-root-encoded liquid water, a precomputed column integral towards the sun, an empty-space distance per 4^3 block,
-cloud ids and footprints, and a table of the clouds. `generate_synthetic.py` documents the formats. To make another field:
+`data/` holds a 6.4 x 6.4 x 2.4 km tile, periodic in x and y, at 12.5 m (512 x 512 x 192) and at 25 m (2 x 2 x 2 average).
+Every `.u8`/`.u16` file is gzipped (`.gz`; the page decompresses it with `DecompressionStream`), laid out x fastest, then y, then z:
 
-    uv run generate_synthetic.py --seed 7          # or: python3 generate_synthetic.py (needs numpy and scipy)
-
-It takes about 15 s and writes about 8 MB.
+- `qcl_*.u8`: liquid water, 8-bit square-root encoded: qcl = `qcl_max` (v/255)^2 g/kg.
+- `sun_*.u8`: the column integral of qcl from each voxel towards the sun, = `sun_max` (v/255)^2 g/kg m (for shadows).
+- `dist_*.u8`: per 4^3-voxel block, the distance (voxels) a ray may advance without reaching cloud (empty-space skipping).
+- `labels_25.u16`: cloud id per 25 m voxel (0 = clear), grown one voxel into clear air; `footprint.u16`: per 12.5 m column,
+  the id of the cloud with most cells in it.
+- `clouds.json`: per cloud, its id, volume, centre, bounding box and peak qcl. `field.json`: shapes, spacings, corner,
+  encodings, sun direction and file names.
 
 ## Run locally
 

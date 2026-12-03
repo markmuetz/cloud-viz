@@ -1,13 +1,13 @@
 {
- "seq": "synthetic_seed1",
+ "seq": "bomex_t4h_12p5m_dense",
  "corner_m": [
-  0.0,
-  0.0,
-  250.0
+  -3.125,
+  -3.125,
+  246.875
  ],
  "block": 4,
  "qcl_max": 2.0,
- "sun_max": 1000.0,
+ "sun_max": 800.0,
  "encoding": "v8 = round(255 sqrt(x / max)); x = max (v8/255)^2",
  "sun_dir": [
   -0.8365163037378079,

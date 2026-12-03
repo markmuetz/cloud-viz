@@ -5,7 +5,7 @@
 // (radiance, transmittance) out. It knows nothing about cameras. The cloud program builds D per pixel from the eye's own
 // projection and view matrices, so each XR eye (asymmetric frustum) uses it unchanged.
 //
-// Data (generate_synthetic.py): qcl and sun are R8 3D textures (8-bit sqrt-encoded, x = max (v/255)^2, trilinear + mips);
+// Data (data/, see README): qcl and sun are R8 3D textures (8-bit sqrt-encoded, x = max (v/255)^2, trilinear + mips);
 // dist is R8UI, one texel per 4^3 voxels (voxels a ray may advance from the block without touching cloud), texelFetch.
 (function (global) {
   "use strict";
@@ -289,7 +289,7 @@ void main() { outColor = texture(uTex, vUv); }`;
   // Fetch a .gz (or plain) file and hand it on in slabs of `slabBytes`, decompressing with DecompressionStream.
   async function streamSlabs(url, totalBytes, slabBytes, onSlab) {
     const resp = await fetch(url);
-    if (!resp.ok) throw new Error(`Could not fetch ${url}: HTTP ${resp.status}. Run generate_synthetic.py first (see README).`);
+    if (!resp.ok) throw new Error(`Could not fetch ${url}: HTTP ${resp.status}. Are the data files missing?.`);
     let body = resp.body;
     const already = (resp.headers.get("content-encoding") || "").includes("gzip");
     if (url.endsWith(".gz") && !already) {
@@ -386,7 +386,7 @@ void main() { outColor = texture(uTex, vUv); }`;
 
     // Cloud ids (3D, 25 m) for picking and the tint, footprints for the sea plate, and the cloud table. Once; shared by both data sets.
     async loadLabels(root, baseUrl) {
-      if (!root.labels) throw new Error("field.json has no cloud labels: run generate_synthetic.py again (see README).");
+      if (!root.labels) throw new Error("field.json has no cloud labels: are the data files out of date?.");
       const gl = this.gl, read = async (meta) => {
         const n = meta.shape.reduce((a, b) => a * b, 1), out = new Uint8Array(2 * n);
         await streamSlabs(baseUrl + meta.file + ".gz", 2 * n, 2 * n, (buf) => out.set(buf));

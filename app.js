@@ -419,7 +419,7 @@
     $("btnVR").disabled = $("btnAR").disabled = true;   // the field is replaced while loading: no VR until it is back
     const root = app.fieldJson || (app.fieldJson = await (async () => {
       const r = await fetch("data/field.json");
-      if (!r.ok) throw new Error("data/field.json not found (HTTP " + r.status + "). Run generate_synthetic.py first (see README).");
+      if (!r.ok) throw new Error("data/field.json not found (HTTP " + r.status + "). Are the data files missing?.");
       return r.json();
     })());
     if (!app.marcher.labels) await app.marcher.loadLabels(root, "data/");
