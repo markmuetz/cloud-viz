@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>cloud-viz: a miniature cloud field</title>
+<style>
+  body { font: 18px/1.4 system-ui, sans-serif; margin: 0; background: #1b1f27; color: #e8ecf2; }
+  header, section { padding: 10px 16px; }
+  h1 { font-size: 22px; margin: 0 0 4px; } h2 { font-size: 20px; margin: 8px 0; }
+  canvas { width: 100%; height: 62vh; display: block; background: #000; touch-action: none; }
+  button, select { font: inherit; padding: 6px 12px; margin: 3px 4px 3px 0; border-radius: 6px; border: 1px solid #667; background: #2b3242; color: #fff; }
+  button.on { background: #3b6fd1; } button:disabled { opacity: .45; }
+  #errors { background: #7a1d1d; color: #fff; padding: 10px 16px; white-space: pre-wrap; font: 16px monospace; margin: 0; }
+  table { border-collapse: collapse; font-size: 20px; margin: 8px 0; } th, td { border: 1px solid #556; padding: 6px 10px; text-align: right; }
+  td:first-child, td:nth-child(2) { text-align: left; } th { background: #2b3242; }
+  textarea { width: 100%; height: 160px; font: 14px monospace; background: #11141a; color: #cde; }
+  small, .dim { color: #9aa5b8; } body.shot header, body.shot section { display: none; } body.shot canvas { height: 100vh; }
+</style>
+</head>
+<body>
+<pre id="errors" hidden></pre>
+<header>
+  <h1>cloud-viz: a miniature cloud field (1:5000), WebGL2 / WebXR</h1><div class="dim">Synthetic clouds (not model output). <a style="color:#9cf" href="https://github.com/markmuetz/cloud-viz">Source</a></div>
+  <div id="status">Starting...</div>
+  <div class="dim">GPU: <span id="gpu">?</span><br><span id="caps"></span><br><span id="xrmsg"></span><br><span id="armsg"></span></div>
+  <button id="btnVR" disabled>Enter VR</button> <button id="btnAR" disabled>Enter AR (table in the room)</button>
+  <span class="dim">view:</span>
+  <button data-view="standing">Standing 1.4 m</button><button data-view="lean">Lean in 0.5 m</button>
+  <button data-view="side">Side-on</button><button data-view="inside">Inside box</button>
+  <span class="dim">cloud scale</span>
+  <select id="selScale"><option>1</option><option>0.7</option><option>0.5</option><option>0.35</option></select>
+  <label><input type="checkbox" id="chkAdaptive"> adaptive (VR)</label>
+  <span class="dim">data</span><select id="selData"><option value="12p5">12.5 m</option><option value="25">25 m</option></select>
+  <br><b id="selinfo" style="color:#FF3D9A"></b>
+  <br><small>Drag to orbit, wheel to zoom, tap a cloud to select it (tap elsewhere to clear; in VR point and pull the trigger). URL: ?scale=0.5&amp;data=25&amp;adaptive=1&amp;ffr=1&amp;fps=72&amp;stereo=1</small>
+</header>
+<canvas id="canvas"></canvas>
+<section id="vrstats" hidden>
+  <h2>VR frame statistics</h2><div id="vrsummary"></div>
+  <textarea id="vrjson" readonly></textarea><br><button id="copyvr">Copy JSON</button>
+</section>
+<section>
+  <h2>Benchmark</h2>
+  target <select id="selRes"><option>256</option><option>512</option><option>768</option><option selected>1024</option><option>1536</option></select>
+  repeats <select id="selReps"><option>5</option><option selected>7</option><option>11</option></select>
+  <label><input type="checkbox" id="chkBoth"> both 12.5 and 25 m</label>
+  <label><input type="checkbox" id="chkInside"> include inside-box view</label><br>
+  <button id="btnBench">Run benchmark</button>
+  throttle test <select id="selSecs"><option value="60" selected>60 s</option><option value="20">20 s</option></select>
+  <button id="btnThrottle">Run throttle test</button>
+  <div id="benchtable"></div><div id="throttle"></div>
+  <textarea id="benchjson" readonly></textarea><br><button id="copybench">Copy JSON</button>
+</section>
+<script src="mat.js"></script>
+<script src="marcher.js"></script>
+<script src="app.js"></script>
+<script src="bench.js"></script>
+</body>
+</html>

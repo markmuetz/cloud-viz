@@ -1,0 +1,78 @@
+{
+ "seq": "synthetic_seed1",
+ "corner_m": [
+  0.0,
+  0.0,
+  250.0
+ ],
+ "block": 4,
+ "qcl_max": 2.0,
+ "sun_max": 1000.0,
+ "encoding": "v8 = round(255 sqrt(x / max)); x = max (v8/255)^2",
+ "sun_dir": [
+  -0.8365163037378079,
+  -0.4829629131445341,
+  0.25881904510252074
+ ],
+ "sun_elevation_azimuth_deg": [
+  15.0,
+  30.0
+ ],
+ "sets": {
+  "12p5": {
+   "shape": [
+    512,
+    512,
+    192
+   ],
+   "dist_shape": [
+    128,
+    128,
+    48
+   ],
+   "spacing_m": [
+    12.5,
+    12.5,
+    12.5
+   ],
+   "qcl": "qcl_12p5.u8",
+   "sun": "sun_12p5.u8",
+   "dist": "dist_12p5.u8"
+  },
+  "25": {
+   "shape": [
+    256,
+    256,
+    96
+   ],
+   "dist_shape": [
+    64,
+    64,
+    24
+   ],
+   "spacing_m": [
+    25.0,
+    25.0,
+    25.0
+   ],
+   "qcl": "qcl_25.u8",
+   "sun": "sun_25.u8",
+   "dist": "dist_25.u8"
+  }
+ },
+ "labels": {
+  "file": "labels_25.u16",
+  "shape": [
+   256,
+   256,
+   96
+  ]
+ },
+ "footprint": {
+  "file": "footprint.u16",
+  "shape": [
+   512,
+   512
+  ]
+ }
+}
