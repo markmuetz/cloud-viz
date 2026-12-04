@@ -12,7 +12,10 @@ A plain page: no dependencies, no build step, no external requests.
 
 ## Use
 
-- **Flat browser:** drag to orbit, wheel or pinch to zoom, tap a cloud to select it (tap elsewhere to clear).
+- **Flat browser:** drag to orbit, wheel or pinch to zoom, tap a cloud to select it (tap elsewhere to clear). The
+  *Full screen* button (top right of the view) fills the screen, also on an iPad.
+- **iPad / iPhone without browser bars:** in Safari, Share, then *Add to Home Screen*; opened from the home screen the page runs
+  full screen.
 - **Quest:** open the live page in the Quest browser, press *Enter VR* or *Enter AR*. Point a controller or hand at a cloud
   and pull the trigger / pinch to select it; squeeze the grip to bring the table in front of you again.
 - A selected cloud is tinted magenta, its footprint is drawn on the sea and a card gives its base, top, volume and peak

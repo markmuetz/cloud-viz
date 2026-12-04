@@ -167,7 +167,7 @@
   function selectCloud(id) {
     const m = app.marcher; m.sel = id; app.dirty = true;
     const c = id && m.clouds.get(id);
-    $("selinfo").textContent = c ? cardLines(c).join("  |  ") : "";
+    $("selinfo").textContent = $("fsinfo").textContent = c ? cardLines(c).join("  |  ") : "";
     if (!c) { if (card) { app.gl.deleteTexture(card.tex); card = null; } return; }
     const gl = app.gl, cv = document.createElement("canvas"); cv.width = 512; cv.height = 224;
     const g = cv.getContext("2d");
@@ -246,12 +246,39 @@
   }
   app.drawFlat = drawFlat;
   function flatLoop() { if (app.dirty && !app.busy) { try { drawFlat(); } catch (e) { fail(e); return; } } requestAnimationFrame(flatLoop); }
+  // Full screen: the Fullscreen API where there is one (desktop, iPad Safari); otherwise (iPhone) the stage just fills the
+  // window. Added to the home screen (manifest.json), the page opens without the browser's bars anyway.
+  function setupFullscreen() {
+    const stage = $("stage"), btn = $("btnFS");
+    const req = stage.requestFullscreen || stage.webkitRequestFullscreen;
+    const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
+    const exit = () => (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+    const set = (on) => { stage.classList.toggle("fs", on); btn.innerHTML = on ? "&#x2715; Exit full screen" : "&#x26F6; Full screen"; app.dirty = true; };
+    btn.onclick = () => {
+      if (fsEl()) return exit();
+      if (stage.classList.contains("fs")) return set(false);           // pseudo full screen (no API)
+      if (req) { const r = req.call(stage); if (r && r.catch) r.catch(() => set(true)); } else set(true);
+    };
+    for (const ev of ["fullscreenchange", "webkitfullscreenchange"]) document.addEventListener(ev, () => set(!!fsEl()));
+  }
   function setupMouse() {
-    const c = app.canvas; let drag = null;
-    c.addEventListener("pointerdown", e => { drag = { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY }; c.setPointerCapture(e.pointerId); });
-    c.addEventListener("pointerup", (e) => { if (drag && Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) < 8) tap(e); drag = null; });
-    c.addEventListener("pointercancel", () => drag = null);
+    const c = app.canvas; let drag = null; const pts = new Map(); let pinch = null;
+    const zoom = (k) => { cam.eye = cam.eye.map((v, i) => cam.target[i] + (v - cam.target[i]) * k); app.dirty = true; };
+    const spread = () => { const [a, b] = [...pts.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
+    c.addEventListener("pointerdown", e => {
+      pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); try { c.setPointerCapture(e.pointerId); } catch (_) { /* not a live pointer */ }
+      if (pts.size === 2) { drag = null; pinch = spread(); }          // two fingers: pinch to zoom, no orbit, no tap
+      else if (pts.size === 1) drag = { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY };
+    });
+    const up = (e, isTap) => {
+      if (isTap && drag && pts.size === 1 && Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) < 8) tap(e);
+      pts.delete(e.pointerId); drag = null; if (pts.size < 2) pinch = null;
+    };
+    c.addEventListener("pointerup", e => up(e, true));
+    c.addEventListener("pointercancel", e => up(e, false));
     c.addEventListener("pointermove", e => {
+      if (pts.has(e.pointerId)) pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (pinch && pts.size === 2) { const d = spread(); if (d > 0) zoom(Math.min(1.5, Math.max(0.67, pinch / d))); pinch = d; return; }
       if (!drag) return;
       const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.x = e.clientX; drag.y = e.clientY;
       const d = cam.eye.map((v, i) => v - cam.target[i]); const r = Math.hypot(...d);
@@ -262,8 +289,7 @@
     });
     c.addEventListener("wheel", e => {
       e.preventDefault();
-      const k = Math.exp(e.deltaY * 0.001);
-      cam.eye = cam.eye.map((v, i) => cam.target[i] + (v - cam.target[i]) * k); app.dirty = true;
+      zoom(Math.exp(e.deltaY * 0.001));
     }, { passive: false });
   }
 
@@ -460,6 +486,7 @@
     $("selData").value = opts.data;
     $("selData").onchange = () => { $("selData").disabled = true; app.loadData($("selData").value).catch(fail).finally(() => { $("selData").disabled = false; }); };
     $("copyvr").onclick = () => { $("vrjson").select(); document.execCommand("copy"); };
+    setupFullscreen();
     setupMouse(); setPreset(opts.view in app.PRESETS ? opts.view : "standing");
     window.addEventListener("resize", () => app.dirty = true);
     try { await app.loadData(opts.data); } catch (e) { return fail(e); }

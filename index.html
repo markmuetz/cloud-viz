@@ -2,7 +2,14 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="cloud-viz">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-180.png">
+<link rel="apple-touch-icon" href="icon-180.png">
 <title>cloud-viz: a miniature cloud field</title>
 <style>
   body { font: 18px/1.4 system-ui, sans-serif; margin: 0; background: #1b1f27; color: #e8ecf2; }
@@ -15,6 +22,15 @@
   table { border-collapse: collapse; font-size: 20px; margin: 8px 0; } th, td { border: 1px solid #556; padding: 6px 10px; text-align: right; }
   td:first-child, td:nth-child(2) { text-align: left; } th { background: #2b3242; }
   textarea { width: 100%; height: 160px; font: 14px monospace; background: #11141a; color: #cde; }
+  #stage { position: relative; }
+  #stage.fs { position: fixed; inset: 0; z-index: 10; background: #000; }
+  #stage.fs canvas { height: 100%; }
+  #btnFS { position: absolute; right: max(10px, env(safe-area-inset-right)); top: max(10px, env(safe-area-inset-top)); margin: 0;
+           background: rgba(20, 24, 32, .6); border-color: rgba(255, 255, 255, .35); }
+  #fsinfo { display: none; position: absolute; left: max(12px, env(safe-area-inset-left)); bottom: max(12px, env(safe-area-inset-bottom));
+            color: #FF3D9A; background: rgba(20, 24, 32, .6); padding: 4px 10px; border-radius: 6px; font-weight: bold; }
+  #stage.fs #fsinfo:not(:empty) { display: block; }
+  @media (display-mode: fullscreen), (display-mode: standalone) { #stage:not(.fs) canvas { height: 75vh; } }
   small, .dim { color: #9aa5b8; } body.shot header, body.shot section { display: none; } body.shot canvas { height: 100vh; }
 </style>
 </head>
@@ -33,9 +49,9 @@
   <label><input type="checkbox" id="chkAdaptive"> adaptive (VR)</label>
   <span class="dim">data</span><select id="selData"><option value="12p5">12.5 m</option><option value="25">25 m</option></select>
   <br><b id="selinfo" style="color:#FF3D9A"></b>
-  <br><small>Drag to orbit, wheel to zoom, tap a cloud to select it (tap elsewhere to clear; in VR point and pull the trigger). URL: ?scale=0.5&amp;data=25&amp;adaptive=1&amp;ffr=1&amp;fps=72&amp;stereo=1</small>
+  <br><small>Drag to orbit, wheel or pinch to zoom, tap a cloud to select it (tap elsewhere to clear; in VR point and pull the trigger). URL: ?scale=0.5&amp;data=25&amp;adaptive=1&amp;ffr=1&amp;fps=72&amp;stereo=1</small>
 </header>
-<canvas id="canvas"></canvas>
+<div id="stage"><canvas id="canvas"></canvas><button id="btnFS" title="Full screen">&#x26F6; Full screen</button><div id="fsinfo"></div></div>
 <section id="vrstats" hidden>
   <h2>VR frame statistics</h2><div id="vrsummary"></div>
   <textarea id="vrjson" readonly></textarea><br><button id="copyvr">Copy JSON</button>
