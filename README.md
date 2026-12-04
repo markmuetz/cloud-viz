@@ -56,3 +56,8 @@ Coarse and fine steps with back-up, a 1-voxel fine step, empty-space skipping fr
 pixel footprint, the precomputed sun column for shadows, three octaves of multiple scattering, dual-lobe Henyey-Greenstein phase,
 an early exit at 0.003 transmittance and per-pixel jitter. In VR each eye is marched into a smaller buffer (`scale`) and
 composited.
+
+## Licence
+
+The code is under the MIT licence (`LICENSE`). The data in `data/` are not: they are © Dan Shipley, used with permission
+(see `data/README.md`).
