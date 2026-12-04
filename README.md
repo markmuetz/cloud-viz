@@ -59,5 +59,5 @@ composited.
 
 ## Licence
 
-The code is under the MIT licence (`LICENSE`). The data in `data/` are not: they are © Dan Shipley, used with permission
-(see `data/README.md`).
+The code is under the MIT licence (`LICENSE`). The data in `data/` are © Dan Shipley under
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) (see `data/README.md` for how to credit them).
